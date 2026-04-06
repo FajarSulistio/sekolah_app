@@ -1,0 +1,63 @@
+20:35:09 | Method: GET | POST: [] | GET: []
+20:35:13 | Method: POST | POST: {"id_guru_hidden":"G001","nama":"sensei 1","mapel":"mtk","simpan":""} | GET: []
+20:35:13 | Method: GET | POST: [] | GET: {"success":"1"}
+20:38:54 | Method: GET | POST: [] | GET: []
+20:38:58 | Method: POST | POST: {"id_guru_hidden":"G001","nama":"sensei 1","mapel":"mtk","simpan":""} | GET: []
+20:38:58 | Method: GET | POST: [] | GET: {"success":"1"}
+20:41:19 | Method: GET | POST: [] | GET: []
+20:41:24 | Method: POST | POST: {"id_guru_hidden":"G001","nama":"sensei 1","mapel":"mtk","simpan":""} | GET: []
+20:41:24 | Method: GET | POST: [] | GET: {"success":"1"}
+20:41:34 | Method: GET | POST: [] | GET: {"success":"1"}
+20:45:30 | Method: GET | POST: [] | GET: []
+20:45:39 | Method: POST | POST: {"id_guru_hidden":"G001","nama":"sensei 1","mapel":"mtk","simpan":""} | GET: []
+20:45:39 | Method: GET | POST: [] | GET: {"success":"1"}
+20:47:53 | Method: GET | POST: [] | GET: []
+20:47:59 | Method: POST | POST: {"id_guru_hidden":"G001","nama":"1","mapel":"1","simpan":""} | GET: []
+20:47:59 | Method: GET | POST: [] | GET: {"success":"1"}
+20:52:36 | Method: GET | POST: [] | GET: []
+20:52:43 | Method: POST | POST: {"id_guru_hidden":"G001","nama":"111","mapel":"11","simpan":""} | GET: []
+20:52:43 | Method: GET | POST: [] | GET: {"success":"1"}
+20:53:48 | Method: GET | POST: [] | GET: []
+20:54:09 | Method: POST | POST: {"id_guru_hidden":"G001","nama":"sensei 1","mapel":"mtk","simpan":""} | GET: []
+20:54:09 | Method: GET | POST: [] | GET: {"success":"1"}
+21:01:58 | Method: GET | POST: [] | GET: []
+21:07:18 | Method: GET | POST: [] | GET: []
+21:07:28 | Method: GET | POST: [] | GET: []
+21:07:34 | Method: POST | POST: {"id_guru_hidden":"G002","nama":"sensei 2","mapel":"pkn","simpan":""} | GET: []
+21:07:34 | Method: GET | POST: [] | GET: {"success":"1"}
+21:20:48 | Method: GET | POST: [] | GET: []
+21:21:22 | Method: GET | POST: [] | GET: []
+21:22:13 | Method: GET | POST: [] | GET: []
+21:22:25 | Method: GET | POST: [] | GET: []
+21:22:33 | Method: GET | POST: [] | GET: []
+21:38:29 | Method: GET | POST: [] | GET: []
+21:38:38 | Method: GET | POST: [] | GET: []
+21:40:46 | Method: GET | POST: [] | GET: []
+21:44:03 | Method: GET | POST: [] | GET: []
+21:44:52 | Method: GET | POST: [] | GET: []
+11:49:30 | Method: GET | POST: [] | GET: []
+11:49:36 | Method: POST | POST: {"id_guru_hidden":"G003","nama":"sensei 3","mapel":"bahasa indonesia","simpan":""} | GET: []
+11:49:36 | Method: GET | POST: [] | GET: {"success":"1"}
+11:50:47 | Method: POST | POST: {"id_guru_hidden":"G004","nama":"sensei 4","mapel":"Pendidikan Agama dan Budi Pekerti","simpan":""} | GET: {"success":"1"}
+11:50:47 | Method: GET | POST: [] | GET: {"success":"1"}
+11:51:03 | Method: POST | POST: {"id_guru_hidden":"G005","nama":"sensei 5","mapel":"ipa","simpan":""} | GET: {"success":"1"}
+11:51:03 | Method: GET | POST: [] | GET: {"success":"1"}
+11:51:18 | Method: POST | POST: {"id_guru_hidden":"G006","nama":"sensei 6","mapel":"ips","simpan":""} | GET: {"success":"1"}
+11:51:19 | Method: GET | POST: [] | GET: {"success":"1"}
+11:51:30 | Method: POST | POST: {"id_guru_hidden":"G007","nama":"sensei 7","mapel":"inggris","simpan":""} | GET: {"success":"1"}
+11:51:30 | Method: GET | POST: [] | GET: {"success":"1"}
+11:51:41 | Method: POST | POST: {"id_guru_hidden":"G008","nama":"sensei 8","mapel":"pjok","simpan":""} | GET: {"success":"1"}
+11:51:41 | Method: GET | POST: [] | GET: {"success":"1"}
+11:51:53 | Method: POST | POST: {"id_guru_hidden":"G009","nama":"sensei 9","mapel":"tik","simpan":""} | GET: {"success":"1"}
+11:51:53 | Method: GET | POST: [] | GET: {"success":"1"}
+11:52:02 | Method: POST | POST: {"id_guru_hidden":"G010","nama":"sensei 10","mapel":"sbk","simpan":""} | GET: {"success":"1"}
+11:52:02 | Method: GET | POST: [] | GET: {"success":"1"}
+11:52:14 | Method: POST | POST: {"id_guru_hidden":"G011","nama":"sensei 11","mapel":"sejarah","simpan":""} | GET: {"success":"1"}
+11:52:14 | Method: GET | POST: [] | GET: {"success":"1"}
+11:52:26 | Method: POST | POST: {"id_guru_hidden":"G012","nama":"sensei 12","mapel":"prakarya","simpan":""} | GET: {"success":"1"}
+11:52:26 | Method: GET | POST: [] | GET: {"success":"1"}
+11:52:37 | Method: POST | POST: {"id_guru_hidden":"G013","nama":"sensei 13","mapel":"antropologi","simpan":""} | GET: {"success":"1"}
+11:52:37 | Method: GET | POST: [] | GET: {"success":"1"}
+11:53:40 | Method: POST | POST: {"id_guru_hidden":"G014","nama":"sensei 14","mapel":"pkwu","simpan":""} | GET: {"success":"1"}
+11:53:40 | Method: GET | POST: [] | GET: {"success":"1"}
+20:42:53 | Method: GET | POST: [] | GET: []
