@@ -7,35 +7,53 @@ if(!isset($_SESSION['username']) || $_SESSION['role'] != 'siswa'){
     exit;
 }
 
-$id_siswa = $_SESSION['username'];
+$id_siswa = $_SESSION['id_siswa'];
 
-$siswa = mysqli_query($conn,"
-    SELECT siswa.*, kelas.nama_kelas
+$stmt = $conn->prepare("
+    SELECT siswa.*, kelas.nama_kelas, kelas.id_kelas
     FROM siswa
     JOIN kelas ON siswa.kelas_id = kelas.id_kelas
-    WHERE id_siswa='$id_siswa'
+    WHERE id_siswa = ?
 ");
-$s = mysqli_fetch_array($siswa);
+$stmt->bind_param("s", $id_siswa);
+$stmt->execute();
+$s = $stmt->get_result()->fetch_assoc();
 
 $hari_map = [
     'Monday'=>'Senin','Tuesday'=>'Selasa','Wednesday'=>'Rabu',
-    'Thursday'=>'Kamis','Friday'=>'Jumat'
+    'Thursday'=>'Kamis','Friday'=>'Jumat','Saturday'=>'Sabtu'
 ];
-$hari_ini = $hari_map[date('l')] ?? '';
+$hari_ini    = $hari_map[date('l')] ?? '';
+$urutan_hari = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 
-$urutan_hari = ['Senin','Selasa','Rabu','Kamis','Jumat'];
+// Ambil semua jadwal kelas ini sekaligus — satu query
+$stmt2 = $conn->prepare("
+    SELECT jadwal.*, guru.nama_guru, jadwal.mata_pelajaran AS mapel
+    FROM jadwal
+    JOIN guru ON jadwal.guru_id = guru.id_guru
+    WHERE jadwal.kelas_id = ?
+    ORDER BY FIELD(jadwal.hari,'Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'), jadwal.jam_mulai
+");
+$stmt2->bind_param("s", $s['id_kelas']);
+$stmt2->execute();
+$all_jadwal = $stmt2->get_result()->fetch_all(MYSQLI_ASSOC);
+
+// Kelompokkan per hari
+$jadwal_per_hari = [];
+foreach($all_jadwal as $j){
+    $jadwal_per_hari[$j['hari']][] = $j;
+}
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
 <title>Jadwal Pelajaran</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
-    .hari-section {
-        margin-bottom: 24px;
-    }
+    .hari-section { margin-bottom: 24px; }
 
     .hari-header {
         display: flex;
@@ -49,9 +67,7 @@ $urutan_hari = ['Senin','Selasa','Rabu','Kamis','Jumat'];
         font-size: 15px;
     }
 
-    .hari-header.hari-aktif {
-        background: linear-gradient(90deg, #2980b9, #3498db);
-    }
+    .hari-header.hari-aktif { background: linear-gradient(90deg, #2980b9, #3498db); }
 
     .hari-header .hari-badge {
         background: rgba(255,255,255,0.2);
@@ -100,20 +116,20 @@ $urutan_hari = ['Senin','Selasa','Rabu','Kamis','Jumat'];
         margin-top: 2px;
     }
 
-    .guru-info {
-        flex: 1;
-    }
+    .jadwal-info { flex: 1; }
 
-    .guru-info span {
+    .jadwal-info .mapel {
         font-size: 14px;
-        font-weight: 500;
+        font-weight: 600;
         color: #2c3e50;
         display: block;
     }
 
-    .guru-info small {
+    .jadwal-info .guru {
         font-size: 12px;
-        color: #aaa;
+        color: #888;
+        margin-top: 2px;
+        display: block;
     }
 
     .kosong-hari {
@@ -123,18 +139,51 @@ $urutan_hari = ['Senin','Selasa','Rabu','Kamis','Jumat'];
         background: white;
         border-radius: 0 0 10px 10px;
     }
+
+    .badge-mapel-siswa {
+        background: #f0e6ff;
+        color: #8e44ad;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-size: 11px;
+        margin-left: 6px;
+    }
 </style>
 </head>
 
 <body class="staff-bg">
 
 <div class="navbar">
-    <a href="siswa.php" class="navbar-brand">
+    <a href="murid.php" class="navbar-brand">
         <i class="fas fa-school"></i>
         <span>Sistem Sekolah</span>
     </a>
-    <div class="navbar-menu">
-        <a href="siswa.php"><i class="fas fa-arrow-left"></i> Kembali</a>
+
+<button class="navbar-burger" id="navBurger" onclick="toggleNavMobile()" aria-label="Menu">
+    <span></span>
+    <span></span>
+    <span></span>
+</button>
+<script>
+if (!window._navBurgerInit) {
+    window._navBurgerInit = true;
+    function toggleNavMobile() {
+        document.getElementById('navMenu').classList.toggle('open');
+        document.getElementById('navBurger').classList.toggle('active');
+    }
+    document.addEventListener('click', function(e) {
+        var navbar = document.querySelector('.navbar');
+        if (navbar && !navbar.contains(e.target)) {
+            var m = document.getElementById('navMenu');
+            var b = document.getElementById('navBurger');
+            if (m) m.classList.remove('open');
+            if (b) b.classList.remove('active');
+        }
+    });
+}
+</script>
+    <div class="navbar-menu" id="navMenu">
+        <a href="murid.php"><i class="fas fa-arrow-left"></i> Kembali</a>
         <a href="logout.php" class="navbar-logout">
             <i class="fas fa-sign-out-alt"></i> Logout
         </a>
@@ -147,24 +196,16 @@ $urutan_hari = ['Senin','Selasa','Rabu','Kamis','Jumat'];
         <div>
             <h2><i class="fas fa-calendar-alt"></i> Jadwal Pelajaran</h2>
             <p style="color:#888; margin:0; font-size:14px;">
-                Kelas <?php echo $s['nama_kelas']; ?>
+                Kelas <?php echo htmlspecialchars($s['nama_kelas']); ?>
             </p>
         </div>
     </div>
 
     <?php foreach($urutan_hari as $hari): ?>
     <?php
-    $jadwal = mysqli_query($conn,"
-        SELECT jadwal.*, guru.nama_guru, guru.mapel
-        FROM jadwal
-        JOIN guru ON jadwal.guru_id = guru.id_guru
-        WHERE jadwal.kelas_id='{$s['kelas_id']}'
-        AND hari='$hari'
-        ORDER BY jam_mulai
-    ");
+    $jadwal_hari = $jadwal_per_hari[$hari] ?? [];
     $is_hari_ini = ($hari == $hari_ini);
     ?>
-
     <div class="hari-section">
         <div class="hari-header <?php echo $is_hari_ini ? 'hari-aktif' : ''; ?>">
             <i class="fas fa-calendar-day"></i>
@@ -175,23 +216,29 @@ $urutan_hari = ['Senin','Selasa','Rabu','Kamis','Jumat'];
         </div>
 
         <div class="jadwal-card-list">
-        <?php if(mysqli_num_rows($jadwal) == 0): ?>
+        <?php if(empty($jadwal_hari)): ?>
             <div class="kosong-hari">
                 <i class="fas fa-coffee"></i> Tidak ada pelajaran
             </div>
         <?php else: ?>
-            <?php while($j = mysqli_fetch_array($jadwal)): ?>
+            <?php foreach($jadwal_hari as $j): ?>
             <div class="jadwal-card-item">
                 <div class="jam-box">
                     <?php echo substr($j['jam_mulai'],0,5); ?>
                     <small><?php echo substr($j['jam_selesai'],0,5); ?></small>
                 </div>
-                <div class="guru-info">
-                    <span><?php echo $j['nama_guru']; ?></span>
-                    <small><i class="fas fa-book"></i> <?php echo $j['mapel']; ?></small>
+                <div class="jadwal-info">
+                    <span class="mapel">
+                        <i class="fas fa-book" style="color:#8e44ad; margin-right:5px;"></i>
+                        <?php echo htmlspecialchars($j['mapel']); ?>
+                    </span>
+                    <span class="guru">
+                        <i class="fas fa-chalkboard-teacher" style="margin-right:4px;"></i>
+                        <?php echo htmlspecialchars($j['nama_guru']); ?>
+                    </span>
                 </div>
             </div>
-            <?php endwhile; ?>
+            <?php endforeach; ?>
         <?php endif; ?>
         </div>
     </div>

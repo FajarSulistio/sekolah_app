@@ -1,12 +1,14 @@
 <?php
 session_start();
 include "config/koneksi.php";
+require 'auth.php';
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
 <title>Data Siswa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
@@ -25,18 +27,20 @@ include "config/koneksi.php";
     </div>
 
     <?php
-    // Ambil semua kelas yang ada
     $kelas_list = mysqli_query($conn, "SELECT * FROM kelas ORDER BY nama_kelas");
 
     while($kelas = mysqli_fetch_array($kelas_list)):
-        $id_kelas = $kelas['id_kelas'];
+        $id_kelas   = $kelas['id_kelas'];
         $nama_kelas = $kelas['nama_kelas'];
 
+        // JOIN users untuk ambil password
         $siswa = mysqli_query($conn,"
-            SELECT siswa.*, kelas.nama_kelas
+            SELECT siswa.*, kelas.nama_kelas, users.password
             FROM siswa
             JOIN kelas ON siswa.kelas_id = kelas.id_kelas
+            LEFT JOIN users ON siswa.id_siswa = users.username
             WHERE siswa.kelas_id = '$id_kelas'
+            ORDER BY siswa.nama_siswa
         ");
         $jumlah = mysqli_num_rows($siswa);
     ?>
@@ -54,13 +58,14 @@ include "config/koneksi.php";
                 <tr>
                     <th>NIS</th>
                     <th>Nama Siswa</th>
+                    <th>Kata Sandi</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
             <tbody>
             <?php if($jumlah == 0): ?>
                 <tr>
-                    <td colspan="3">
+                    <td colspan="4">
                         <div class="empty-state" style="padding: 20px;">
                             <i class="fas fa-user-slash"></i>
                             Belum ada siswa di kelas ini
@@ -74,11 +79,16 @@ include "config/koneksi.php";
                         <span class="badge-id"><?php echo $d['id_siswa']; ?></span>
                     </td>
                     <td data-label="Nama Siswa"><?php echo $d['nama_siswa']; ?></td>
+                    <td data-label="Kata Sandi">
+                        <span class="badge-jam">
+                            <i class="fas fa-key"></i> <?php echo $d['password']; ?>
+                        </span>
+                    </td>
                     <td data-label="Aksi">
                         <a href="siswa/edit_siswa.php?id=<?php echo $d['id_siswa']; ?>" class="btn-edit">
                             <i class="fas fa-edit"></i> Edit
                         </a>
-                        <form method="POST" action="siswa/hapus_siswa.php" style="display:inline;">
+                        <form method="POST" action="siswa/hapus_siswa.php" style="display:inline;"><?php echo csrf_field(); ?>
                             <input type="hidden" name="id" value="<?php echo $d['id_siswa']; ?>">
                             <button type="submit" class="btn-hapus"
                                     onclick="return confirm('Yakin hapus siswa <?php echo $d['nama_siswa']; ?>?')">

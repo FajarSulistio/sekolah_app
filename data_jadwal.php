@@ -1,6 +1,7 @@
 <?php
 session_start();
 include "config/koneksi.php";
+require 'auth.php';
 
 $data = mysqli_query($conn,"
 SELECT jadwal.*, guru.nama_guru, kelas.nama_kelas
@@ -14,6 +15,7 @@ JOIN kelas ON jadwal.kelas_id = kelas.id_kelas
 <html>
 <head>
 <title>Data Jadwal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>

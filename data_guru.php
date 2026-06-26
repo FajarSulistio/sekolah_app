@@ -1,14 +1,22 @@
 <?php
 session_start();
-include "config/koneksi.php";
 
-$data = mysqli_query($conn, "SELECT * FROM guru");
+include "config/koneksi.php";
+require 'auth.php';
+// JOIN dengan users untuk ambil password
+$data = mysqli_query($conn, "
+    SELECT guru.*, users.password
+    FROM guru
+    LEFT JOIN users ON guru.id_guru = users.username
+    ORDER BY guru.id_guru
+");
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
 <title>Data Guru</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
@@ -32,13 +40,14 @@ $data = mysqli_query($conn, "SELECT * FROM guru");
                 <th>ID Guru</th>
                 <th>Nama Guru</th>
                 <th>Mata Pelajaran</th>
+                <th>Kata Sandi</th>
                 <th>Aksi</th>
             </tr>
         </thead>
         <tbody>
         <?php if(mysqli_num_rows($data) == 0): ?>
             <tr>
-                <td colspan="4">
+                <td colspan="5">
                     <div class="empty-state">
                         <i class="fas fa-user-slash"></i>
                         Belum ada data guru
@@ -54,6 +63,11 @@ $data = mysqli_query($conn, "SELECT * FROM guru");
                 <td data-label="Nama Guru"><?php echo $d['nama_guru']; ?></td>
                 <td data-label="Mapel">
                     <span class="badge-mapel"><?php echo $d['mapel']; ?></span>
+                </td>
+                <td data-label="Kata Sandi">
+                    <span class="badge-jam">
+                        <i class="fas fa-key"></i> <?php echo $d['password']; ?>
+                    </span>
                 </td>
                 <td data-label="Aksi">
                     <a href="guru/edit_guru.php?id=<?php echo $d['id_guru']; ?>" class="btn-edit">

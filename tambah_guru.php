@@ -1,48 +1,35 @@
-
-<?php include "config/navbar.php"; ?>
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
-// LOG semua yang terjadi
-$log = date('H:i:s') . " | Method: " . $_SERVER['REQUEST_METHOD'];
-$log .= " | POST: " . json_encode($_POST);
-$log .= " | GET: " . json_encode($_GET);
-file_put_contents("debug_guru.txt", $log . "\n", FILE_APPEND);
-
+session_start();
 include "config/koneksi.php";
-// ... sisa kode
-include "config/koneksi.php";
+include "config/navbar.php";
+require 'auth.php';
 
-$success = isset($_GET['success']) && $_GET['success'] == 1; // ✅ dari GET, bukan POST
+if(!isset($_SESSION['username']) || $_SESSION['role'] != 'staff'){
+    header("location:login.php");
+    exit;
+}
 
-// Hitung next_id SETELAH cek POST agar tidak race condition
-$data = mysqli_query($conn, "SELECT id_guru FROM guru ORDER BY id_guru");
+$success = isset($_GET['success']) && $_GET['success'] == 1;
+
+// Generate next ID guru
+$data = $conn->query("SELECT id_guru FROM guru ORDER BY id_guru");
 $used_ids = [];
-
-while ($row = mysqli_fetch_array($data)) {
+while ($row = $data->fetch_assoc()) {
     $used_ids[] = (int) substr($row['id_guru'], 1);
 }
-
 $i = 1;
-while (in_array($i, $used_ids)) {
-    $i++;
-}
-
+while (in_array($i, $used_ids)) $i++;
 $next_id = "G" . str_pad($i, 3, "0", STR_PAD_LEFT);
 
 if (isset($_POST['simpan'])) {
-
-    // ✅ Pakai prepared statement, hindari SQL injection
     $nama  = $_POST['nama'];
     $mapel = $_POST['mapel'];
-    $id    = $_POST['id_guru_hidden']; // ✅ ambil dari hidden input, bukan generate ulang
+    $id    = $_POST['id_guru_hidden'];
 
     $stmt = $conn->prepare("INSERT INTO guru (id_guru, nama_guru, mapel) VALUES (?, ?, ?)");
     $stmt->bind_param("sss", $id, $nama, $mapel);
 
     if ($stmt->execute()) {
-
         // Cek & insert user
         $cek = $conn->prepare("SELECT username FROM users WHERE username = ?");
         $cek->bind_param("s", $id);
@@ -57,7 +44,6 @@ if (isset($_POST['simpan'])) {
 
         header("Location: tambah_guru.php?success=1");
         exit();
-
     } else {
         echo "ERROR: " . $conn->error;
     }
@@ -68,43 +54,50 @@ if (isset($_POST['simpan'])) {
 <html>
 <head>
     <title>Tambah Guru</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body class="staff-bg">
 <div class="container">
 <div class="form-card">
 
-<h2>Tambah Guru</h2>
+    <h2><i class="fas fa-chalkboard-teacher"></i> Tambah Guru</h2>
 
-<?php if ($success): ?>
-    <div style="background:#2ecc71;color:white;padding:10px;border-radius:5px;margin-bottom:15px;">
-        Data guru berhasil disimpan!
+    <?php if ($success): ?>
+    <div style="background:#2ecc71; color:white; padding:12px 16px; border-radius:8px; margin-bottom:16px;">
+        <i class="fas fa-check-circle"></i> Data guru berhasil disimpan!
     </div>
-<?php endif; ?>
+    <?php endif; ?>
 
-<form method="POST">
+    <form method="POST">
+        <input type="hidden" name="id_guru_hidden" value="<?php echo $next_id; ?>">
 
-    <!-- ✅ Simpan ID di hidden input agar tidak di-generate ulang saat submit -->
-    <input type="hidden" name="id_guru_hidden" value="<?php echo $next_id; ?>">
+        <div class="form-group">
+            <label>ID Guru</label>
+            <input type="text" value="<?php echo $next_id; ?>" readonly style="background:#f4f6f9; color:#888;">
+        </div>
 
-    <div class="form-group">
-        <label>ID Guru</label>
-        <input type="text" value="<?php echo $next_id; ?>" readonly>
-    </div>
+        <div class="form-group">
+            <label>Nama Guru</label>
+            <input type="text" name="nama" required>
+        </div>
 
-    <div class="form-group">
-        <label>Nama Guru</label>
-        <input type="text" name="nama" required>
-    </div>
+        <div class="form-group">
+            <label>Mata Pelajaran</label>
+            <input type="text" name="mapel" required>
+        </div>
 
-    <div class="form-group">
-        <label>Mapel</label>
-        <input type="text" name="mapel" required>
-    </div>
+        <div style="display:flex; gap:10px; margin-top:10px;">
+            <button type="submit" name="simpan" class="btn" style="width:auto; padding:10px 24px;">
+                <i class="fas fa-save"></i> Simpan
+            </button>
+            <a href="data_guru.php" class="btn" style="background:#aaa; text-align:center; width:auto; padding:10px 24px;">
+                <i class="fas fa-list"></i> Lihat Data Guru
+            </a>
+        </div>
+    </form>
 
-    <button type="submit" name="simpan" class="btn">Simpan</button>
-
-</form>
 </div>
 </div>
 </body>
